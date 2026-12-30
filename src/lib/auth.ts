@@ -7,7 +7,11 @@ import { memberships, users, organizations } from "@/db/schema";
 const SESSION_COOKIE = "wr_session";
 
 function getSecret() {
-  return process.env.AUTH_SECRET || "dev-insecure-secret-change-in-production";
+  return (
+    process.env.SESSION_SECRET ||
+    process.env.AUTH_SECRET ||
+    "dev-insecure-secret-change-in-production"
+  );
 }
 
 export interface SessionPayload {

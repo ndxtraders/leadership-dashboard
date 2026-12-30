@@ -6,7 +6,9 @@ import { hashToken, setSessionCookie } from "@/lib/auth";
 
 export async function GET(request: Request) {
   const url = new URL(request.url);
-  const rawToken = url.searchParams.get("token");
+  const rawTokenParam = url.searchParams.get("token");
+  // Strip accidental trailing \n, quotes, or whitespace when copied from server logs
+  const rawToken = rawTokenParam?.trim().replace(/[^A-Za-z0-9_-].*$/, "") || "";
 
   if (!isDatabaseConfigured()) {
     return NextResponse.redirect(new URL("/login?error=db_not_configured", url.origin));

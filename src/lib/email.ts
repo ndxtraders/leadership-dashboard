@@ -13,7 +13,8 @@ export async function sendEmail({
   text: string;
 }) {
   if (!resend) {
-    console.log("[DEV EMAIL PREVIEW]", { to, subject, text });
+    const urlMatch = text.match(/https?:\/\/[^\s]+/);
+    console.log("[DEV EMAIL PREVIEW]", { to, subject, verifyUrl: urlMatch?.[0] ?? null });
     return { devMode: true };
   }
   return resend.emails.send({
