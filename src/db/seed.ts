@@ -11,8 +11,8 @@ async function seed() {
   const [owner] = await db
     .insert(users)
     .values({
-      email: "owner@example.com",
-      fullName: "Alex Rivera",
+      email: "raulvaughn@gmail.com",
+      fullName: "Raul Vaughn",
       avatarColor: "bg-slate-900 text-white",
     })
     .onConflictDoNothing()
