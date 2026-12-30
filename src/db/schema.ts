@@ -128,6 +128,10 @@ export const priorities = pgTable(
     health: text("health").notNull().default("green"), // green | yellow | red | done
     statusNote: text("status_note").notNull().default(""),
     dueDate: text("due_date").notNull().default("Mar 31"),
+    progressMode: text("progress_mode").notNull().default("milestones"), // milestones | metric
+    currentValue: numeric("current_value", { precision: 14, scale: 2 }).notNull().default("0"),
+    targetValue: numeric("target_value", { precision: 14, scale: 2 }),
+    unitLabel: text("unit_label").notNull().default(""),
     updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
   },

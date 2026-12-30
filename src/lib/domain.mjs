@@ -105,6 +105,20 @@ export function computeMilestoneProgress(milestones = []) {
   return Math.round((doneCount / milestones.length) * 100);
 }
 
+export function computePriorityProgress(priority) {
+  if (!priority) return 0;
+  if (priority.progressMode === "metric") {
+    const target = Number(priority.targetValue);
+    const current = Number(priority.currentValue ?? 0);
+    if (!Number.isFinite(target) || target <= 0 || !Number.isFinite(current)) return 0;
+    return Math.max(0, Math.min(100, Math.round((current / target) * 100)));
+  }
+  const list = priority.milestones || [];
+  if (list.length === 0) return priority.health === "done" ? 100 : 0;
+  const doneCount = list.filter((m) => Boolean(m.isDone ?? m.done)).length;
+  return Math.round((doneCount / list.length) * 100);
+}
+
 export function assertSameTenant(recordOrgId, sessionOrgId, entityName = "Record") {
   if (!sessionOrgId || !recordOrgId || recordOrgId !== sessionOrgId) {
     throw new Error(`Forbidden: ${entityName} does not belong to active organization`);

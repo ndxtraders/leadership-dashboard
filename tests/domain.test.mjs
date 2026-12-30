@@ -5,6 +5,7 @@ import {
   isKpiOnTarget,
   formatKpiValue,
   computeMilestoneProgress,
+  computePriorityProgress,
   assertSameTenant,
   convertBlockerToActionPayload,
   buildWeeklySyncRecap,
@@ -34,6 +35,28 @@ test("Milestone progress computes accurate integer percentages", () => {
     67
   );
   assert.equal(computeMilestoneProgress([{ isDone: true }, { isDone: true }]), 100);
+});
+
+test("Priority progress handles both numeric targets and milestone checklists", () => {
+  assert.equal(
+    computePriorityProgress({ progressMode: "metric", currentValue: 34, targetValue: 90 }),
+    38
+  );
+  assert.equal(
+    computePriorityProgress({ progressMode: "metric", currentValue: 120, targetValue: 90 }),
+    100
+  );
+  assert.equal(
+    computePriorityProgress({ progressMode: "metric", currentValue: 0, targetValue: 90 }),
+    0
+  );
+  assert.equal(
+    computePriorityProgress({
+      progressMode: "milestones",
+      milestones: [{ done: true }, { done: false }, { done: true }],
+    }),
+    67
+  );
 });
 
 test("Multi-tenant isolation rejects cross-organization record access", () => {

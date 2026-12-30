@@ -17,7 +17,9 @@ import type { OrgSession } from "./auth";
 export interface WorkspaceLeader {
   id: string;
   name: string;
+  email: string;
   role: string;
+  memberRole: string;
   initials: string;
   color: string;
 }
@@ -46,6 +48,10 @@ export interface WorkspacePriority {
   health: "green" | "yellow" | "red" | "done";
   dueDate: string;
   note: string;
+  progressMode: "milestones" | "metric";
+  currentValue: number;
+  targetValue: number | null;
+  unitLabel: string;
   milestones: WorkspaceMilestone[];
 }
 
@@ -153,9 +159,11 @@ export async function loadWorkspaceDataForSession(session: OrgSession): Promise<
       .select({
         orgId: memberships.organizationId,
         userId: users.id,
+        email: users.email,
         fullName: users.fullName,
         avatarColor: users.avatarColor,
         jobTitle: memberships.jobTitle,
+        memberRole: memberships.role,
       })
       .from(memberships)
       .innerJoin(users, eq(memberships.userId, users.id))
@@ -201,7 +209,9 @@ export async function loadWorkspaceDataForSession(session: OrgSession): Promise<
       .map((mem) => ({
         id: mem.userId,
         name: mem.fullName,
+        email: mem.email,
         role: mem.jobTitle,
+        memberRole: mem.memberRole,
         initials: getInitials(mem.fullName),
         color: mem.avatarColor,
       }));
@@ -235,6 +245,10 @@ export async function loadWorkspaceDataForSession(session: OrgSession): Promise<
         health: (p.health as "green" | "yellow" | "red" | "done") || "green",
         dueDate: p.dueDate,
         note: p.statusNote,
+        progressMode: (p.progressMode as "milestones" | "metric") || "milestones",
+        currentValue: Number(p.currentValue ?? 0),
+        targetValue: p.targetValue !== null && p.targetValue !== undefined ? Number(p.targetValue) : null,
+        unitLabel: p.unitLabel || "",
         milestones: allMilestones
           .filter((ms) => ms.priorityId === p.id)
           .map((ms) => ({ id: ms.id, title: ms.title, done: ms.isDone })),
